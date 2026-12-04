@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const env = require('./config/env');
+const reportesRoutes = require('./routes/reportes.routes');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -20,6 +21,8 @@ app.get('/', (req, res) => {
     dependencia_datos: 'srv-gestion (HTTPS)'
   });
 });
+
+app.use('/api/reportes', reportesRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
