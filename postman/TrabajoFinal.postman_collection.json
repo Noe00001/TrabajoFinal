@@ -1,0 +1,533 @@
+{
+  "info": {
+    "_postman_id": "a19f84bc-4d12-4c9a-9e01-1234567890ab",
+    "name": "SENA - Backend Microservicios, OAuth 2.0 y Reportes PDF",
+    "description": "Colección integral de endpoints exitosos y casos de error controlados para los tres microservicios (srv-autenticacion, srv-gestion, srv-reportes).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "url_auth", "value": "http://localhost:3001" },
+    { "key": "url_gestion", "value": "http://localhost:3000" },
+    { "key": "url_reportes", "value": "http://localhost:3002" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Autenticación",
+      "item": [
+        {
+          "name": "GET Salud Autenticación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url_auth}}/"
+          }
+        },
+        {
+          "name": "POST Registro por Correo (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"aprendiz.prueba@ejemplo.com\",\n  \"nombre\": \"Aprendiz SENA\",\n  \"password\": \"Segura2026\"\n}"
+            },
+            "url": "{{url_auth}}/api/auth/registro"
+          }
+        },
+        {
+          "name": "POST Verificar Código de Correo (200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"aprendiz.prueba@ejemplo.com\",\n  \"codigo\": \"123456\"\n}"
+            },
+            "url": "{{url_auth}}/api/auth/verificar"
+          }
+        },
+        {
+          "name": "POST Reenviar Código de Verificación (200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"aprendiz.prueba@ejemplo.com\"\n}"
+            },
+            "url": "{{url_auth}}/api/auth/reenviar-verificacion"
+          }
+        },
+        {
+          "name": "POST Login y Guardar Token JWT (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  if (json && json.token) {",
+                  "    pm.collectionVariables.set('token', json.token);",
+                  "    pm.environment.set('token', json.token);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"aprendiz.prueba@ejemplo.com\",\n  \"password\": \"Segura2026\"\n}"
+            },
+            "url": "{{url_auth}}/api/auth/login"
+          }
+        },
+        {
+          "name": "GET Perfil Autenticado (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_auth}}/api/auth/perfil"
+          }
+        },
+        {
+          "name": "POST Canjear Código OAuth por JWT (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  if (json && json.token) {",
+                  "    pm.collectionVariables.set('token', json.token);",
+                  "    pm.environment.set('token', json.token);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"PEGAR_CODIGO_RECIBIDO_EN_OAUTH_RESULTADO\"\n}"
+            },
+            "url": "{{url_auth}}/api/auth/oauth/token"
+          }
+        },
+        {
+          "name": "[Error 400] Registro con Contraseña Débil",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"correo_invalido\",\n  \"nombre\": \"A\",\n  \"password\": \"123\"\n}"
+            },
+            "url": "{{url_auth}}/api/auth/registro"
+          }
+        },
+        {
+          "name": "[Error 409] Registro con Correo Duplicado",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"aprendiz.prueba@ejemplo.com\",\n  \"nombre\": \"Aprendiz Duplicado\",\n  \"password\": \"Segura2026\"\n}"
+            },
+            "url": "{{url_auth}}/api/auth/registro"
+          }
+        },
+        {
+          "name": "[Error 401] Login Credenciales Incorrectas",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"no.existe@ejemplo.com\",\n  \"password\": \"ClaveIncorrecta1\"\n}"
+            },
+            "url": "{{url_auth}}/api/auth/login"
+          }
+        },
+        {
+          "name": "[Error 401] Perfil con Token Inválido",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer token.falso.invalido" }],
+            "url": "{{url_auth}}/api/auth/perfil"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Personas",
+      "item": [
+        {
+          "name": "GET Listar Personas Activas (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_gestion}}/api/usuarios"
+          }
+        },
+        {
+          "name": "GET Listar Personas Completas para Reportes (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_gestion}}/api/usuarios/completo"
+          }
+        },
+        {
+          "name": "GET Detalle de Persona con Teléfonos y Perfiles (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_gestion}}/api/usuarios/1"
+          }
+        },
+        {
+          "name": "POST Crear Persona (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Valentina\",\n  \"apellido\": \"Cárdenas\",\n  \"fecha_nacimiento\": \"1999-08-21\",\n  \"ciudad\": \"Bucaramanga\"\n}"
+            },
+            "url": "{{url_gestion}}/api/usuarios"
+          }
+        },
+        {
+          "name": "PUT Actualizar Persona (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ana María\",\n  \"apellido\": \"Gómez\",\n  \"fecha_nacimiento\": \"1995-04-12\",\n  \"ciudad\": \"Medellín\"\n}"
+            },
+            "url": "{{url_gestion}}/api/usuarios/1"
+          }
+        },
+        {
+          "name": "DELETE Borrado Lógico de Persona (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_gestion}}/api/usuarios/4"
+          }
+        },
+        {
+          "name": "[Error 400] Crear Persona con Fecha Futura",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Pedro\",\n  \"apellido\": \"Mora\",\n  \"fecha_nacimiento\": \"2099-12-31\",\n  \"ciudad\": \"Cali\"\n}"
+            },
+            "url": "{{url_gestion}}/api/usuarios"
+          }
+        },
+        {
+          "name": "[Error 404] Obtener Persona Inexistente",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_gestion}}/api/usuarios/99999"
+          }
+        },
+        {
+          "name": "[Error 401] Listar Personas Sin Token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url_gestion}}/api/usuarios"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teléfonos",
+      "item": [
+        {
+          "name": "GET Listar Todos los Teléfonos (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_gestion}}/api/telefonos"
+          }
+        },
+        {
+          "name": "GET Listar Teléfonos por Persona (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_gestion}}/api/telefonos/usuario/1"
+          }
+        },
+        {
+          "name": "GET Obtener Teléfono por ID (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_gestion}}/api/telefonos/1"
+          }
+        },
+        {
+          "name": "POST Crear Teléfono (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"+573208889900\",\n  \"tipo\": \"Celular\",\n  \"activo\": true,\n  \"usuario_id\": 1\n}"
+            },
+            "url": "{{url_gestion}}/api/telefonos"
+          }
+        },
+        {
+          "name": "PUT Actualizar Teléfono (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"+573001112233\",\n  \"tipo\": \"Celular\",\n  \"activo\": true,\n  \"usuario_id\": 1\n}"
+            },
+            "url": "{{url_gestion}}/api/telefonos/1"
+          }
+        },
+        {
+          "name": "DELETE Eliminar Teléfono (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_gestion}}/api/telefonos/4"
+          }
+        },
+        {
+          "name": "[Error 400] Crear Teléfono con Tipo Inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"+573001112233\",\n  \"tipo\": \"Satelital\",\n  \"usuario_id\": 1\n}"
+            },
+            "url": "{{url_gestion}}/api/telefonos"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Redes",
+      "item": [
+        {
+          "name": "GET Listar Redes Sociales (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_gestion}}/api/redes-sociales"
+          }
+        },
+        {
+          "name": "GET Obtener Red Social por ID (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_gestion}}/api/redes-sociales/1"
+          }
+        },
+        {
+          "name": "POST Crear Red Social (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"TikTok\"\n}"
+            },
+            "url": "{{url_gestion}}/api/redes-sociales"
+          }
+        },
+        {
+          "name": "PUT Actualizar Red Social (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"TikTok Oficial\"\n}"
+            },
+            "url": "{{url_gestion}}/api/redes-sociales/5"
+          }
+        },
+        {
+          "name": "DELETE Eliminar Red Social sin Perfiles (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_gestion}}/api/redes-sociales/5"
+          }
+        },
+        {
+          "name": "[Error 409] Eliminar Red Social con Perfiles Asociados",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_gestion}}/api/redes-sociales/3"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Perfiles",
+      "item": [
+        {
+          "name": "GET Listar Todos los Perfiles Sociales (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_gestion}}/api/perfiles-sociales"
+          }
+        },
+        {
+          "name": "GET Listar Perfiles por Persona (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_gestion}}/api/perfiles-sociales/usuario/1"
+          }
+        },
+        {
+          "name": "GET Obtener Perfil Específico (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_gestion}}/api/perfiles-sociales/3/1"
+          }
+        },
+        {
+          "name": "POST Crear Perfil Social (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"red_social_id\": 4,\n  \"usuario_id\": 1,\n  \"url_perfil\": \"https://github.com/ana-gomez-demo\"\n}"
+            },
+            "url": "{{url_gestion}}/api/perfiles-sociales"
+          }
+        },
+        {
+          "name": "PUT Actualizar Perfil Social (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url_perfil\": \"https://linkedin.com/in/ana-gomez-actualizada\"\n}"
+            },
+            "url": "{{url_gestion}}/api/perfiles-sociales/3/1"
+          }
+        },
+        {
+          "name": "DELETE Eliminar Perfil Social (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_gestion}}/api/perfiles-sociales/4/1"
+          }
+        },
+        {
+          "name": "[Error 409] Crear Perfil Social Duplicado",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"red_social_id\": 3,\n  \"usuario_id\": 1,\n  \"url_perfil\": \"https://linkedin.com/in/repetido\"\n}"
+            },
+            "url": "{{url_gestion}}/api/perfiles-sociales"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reportes",
+      "item": [
+        {
+          "name": "GET Salud Reportes (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url_reportes}}/"
+          }
+        },
+        {
+          "name": "GET Descargar Reporte PDF de Personas (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{url_reportes}}/api/reportes/personas"
+          }
+        },
+        {
+          "name": "[Error 401] Reporte PDF Sin Token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url_reportes}}/api/reportes/personas"
+          }
+        }
+      ]
+    }
+  ]
+}
