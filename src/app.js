@@ -2,6 +2,10 @@ const express = require('express');
 const cors = require('cors');
 const env = require('./config/env');
 const { DatabaseConnection } = require('./config/db');
+const usuariosRoutes = require('./routes/usuarios.routes');
+const telefonosRoutes = require('./routes/telefonos.routes');
+const redesSocialesRoutes = require('./routes/redesSociales.routes');
+const perfilesSocialesRoutes = require('./routes/perfilesSociales.routes');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -30,6 +34,11 @@ app.get('/health/db', async (req, res, next) => {
     next(err);
   }
 });
+
+app.use('/api/usuarios', usuariosRoutes);
+app.use('/api/telefonos', telefonosRoutes);
+app.use('/api/redes-sociales', redesSocialesRoutes);
+app.use('/api/perfiles-sociales', perfilesSocialesRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
