@@ -6,9 +6,9 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "url_auth", "value": "http://localhost:3001" },
-    { "key": "url_gestion", "value": "http://localhost:3000" },
-    { "key": "url_reportes", "value": "http://localhost:3002" },
+    { "key": "url_auth", "value": "https://srv-autenticacion-tg1n.onrender.com" },
+    { "key": "url_gestion", "value": "https://srv-gestion-paew.onrender.com" },
+    { "key": "url_reportes", "value": "https://srv-reportes-9odc.onrender.com" },
     { "key": "token", "value": "" }
   ],
   "item": [

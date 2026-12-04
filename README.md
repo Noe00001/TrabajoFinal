@@ -33,9 +33,9 @@ flowchart LR
 
 | Microservicio | Rama Git | Puerto local | Esquema BD (Supabase) | Plataforma | URL pública |
 |---|---|:-:|---|---|---|
-| Autenticación | `srv-autenticacion` | `3001` | `authentication` | Render | *(actualizar tras despliegue en Render)* |
-| Gestión de personal | `srv-gestion` | `3000` | `personal_management` | Render | *(actualizar tras despliegue en Render)* |
-| Reportes PDF | `srv-reportes` | `3002` | *(sin conexión a BD)* | Render | *(actualizar tras despliegue en Render)* |
+| Autenticación | `srv-autenticacion` | `3001` | `authentication` | Render | https://srv-autenticacion-tg1n.onrender.com |
+| Gestión de personal | `srv-gestion` | `3000` | `personal_management` | Render | https://srv-gestion-paew.onrender.com |
+| Reportes PDF | `srv-reportes` | `3002` | *(sin conexión a BD)* | Render | https://srv-reportes-9odc.onrender.com |
 
 ### Separación de responsabilidades y datos
 - Ninguna tabla reside en el esquema `public`.
@@ -147,13 +147,13 @@ Configurar en el panel **Environment** de cada servicio las variables descritas 
 1. Configurar **OAuth consent screen** en modo Externo (agregar los correos de prueba).
 2. Crear credencial **OAuth client ID** de tipo **Web application**.
 3. Registrar en **Authorized redirect URIs**:
-   - Producción: `https://<url-srv-autenticacion>/api/auth/google/callback`
+   - Producción: `https://srv-autenticacion-tg1n.onrender.com/api/auth/google/callback`
    - Local: `http://localhost:3001/api/auth/google/callback`
 
 ### 6.3 Facebook OAuth 2.0 (Meta for Developers)
 1. Crear aplicación con caso de uso **Authenticate and request data from users with Facebook Login**.
 2. En **Facebook Login → Settings → Valid OAuth Redirect URIs**, registrar:
-   - Producción: `https://<url-srv-autenticacion>/api/auth/facebook/callback`
+   - Producción: `https://srv-autenticacion-tg1n.onrender.com/api/auth/facebook/callback`
 3. En **App Roles → Roles**, agregar las cuentas de prueba que se utilizarán durante la revisión.
 
 ---
