@@ -3,14 +3,26 @@ const Cuenta = require('../models/Cuenta');
 
 /**
  * Patron Repository: gestiona en PostgreSQL los estados CSRF (oauth_state),
- * los codigos de un solo uso (oauth_codigo) y la vinculacion de identidades OAuth.
+ * los desafios PKCE (code_challenge), los codigos de un solo uso (oauth_codigo)
+ * y la vinculacion de identidades OAuth.
  */
 class OAuthRepository {
-  async guardarState({ state, proveedor, expiraEn }) {
+  async guardarState({
+    state,
+    proveedor,
+    expiraEn,
+    codeChallenge = null,
+    codeChallengeMethod = null,
+    redirectUri = null
+  }) {
     const sql = getDb();
     await sql`
-      INSERT INTO authentication.oauth_state (state, proveedor, expira_en, usado)
-      VALUES (${state}, ${proveedor}, ${expiraEn}, FALSE)
+      INSERT INTO authentication.oauth_state (
+        state, proveedor, code_challenge, code_challenge_method, redirect_uri, expira_en, usado
+      )
+      VALUES (
+        ${state}, ${proveedor}, ${codeChallenge}, ${codeChallengeMethod}, ${redirectUri}, ${expiraEn}, FALSE
+      )
     `;
   }
 
@@ -23,9 +35,16 @@ class OAuthRepository {
         AND proveedor = ${proveedor}
         AND usado = FALSE
         AND expira_en > NOW()
-      RETURNING state, proveedor
+      RETURNING state, proveedor, code_challenge, code_challenge_method, redirect_uri
     `;
-    return Boolean(fila);
+    if (!fila) return null;
+    return {
+      state: fila.state,
+      proveedor: fila.proveedor,
+      codeChallenge: fila.code_challenge || null,
+      codeChallengeMethod: fila.code_challenge_method || null,
+      redirectUri: fila.redirect_uri || null
+    };
   }
 
   async resolverCuentaOAuth({ proveedor, proveedorId, correo, nombre }) {
@@ -65,8 +84,6 @@ class OAuthRepository {
       if (cuentaPorCorreo) {
         let filaCuenta = cuentaPorCorreo;
 
-        // Si no estaba verificada, se anula su password_hash para evitar apropiacion indebida
-        // y se marca como verificada ya que el proveedor OAuth confirmo el correo.
         if (!cuentaPorCorreo.verificada) {
           const [actualizada] = await tx`
             UPDATE authentication.cuenta
@@ -108,11 +125,21 @@ class OAuthRepository {
     });
   }
 
-  async guardarCodigoCanje({ codigoHash, cuentaId, expiraEn }) {
+  async guardarCodigoCanje({
+    codigoHash,
+    cuentaId,
+    expiraEn,
+    codeChallenge = null,
+    codeChallengeMethod = null
+  }) {
     const sql = getDb();
     await sql`
-      INSERT INTO authentication.oauth_codigo (codigo_hash, cuenta_id, expira_en, usado)
-      VALUES (${codigoHash}, ${cuentaId}, ${expiraEn}, FALSE)
+      INSERT INTO authentication.oauth_codigo (
+        codigo_hash, cuenta_id, code_challenge, code_challenge_method, expira_en, usado
+      )
+      VALUES (
+        ${codigoHash}, ${cuentaId}, ${codeChallenge}, ${codeChallengeMethod}, ${expiraEn}, FALSE
+      )
     `;
   }
 
@@ -124,9 +151,14 @@ class OAuthRepository {
       WHERE codigo_hash = ${codigoHash}
         AND usado = FALSE
         AND expira_en > NOW()
-      RETURNING cuenta_id
+      RETURNING cuenta_id, code_challenge, code_challenge_method
     `;
-    return fila ? Number(fila.cuenta_id) : null;
+    if (!fila) return null;
+    return {
+      cuentaId: Number(fila.cuenta_id),
+      codeChallenge: fila.code_challenge || null,
+      codeChallengeMethod: fila.code_challenge_method || null
+    };
   }
 }
 

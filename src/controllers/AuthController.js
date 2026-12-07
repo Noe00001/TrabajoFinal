@@ -59,7 +59,7 @@ class AuthController {
 
   async iniciarGoogle(req, res, next) {
     try {
-      const url = await OAuthService.iniciarFlujo('google');
+      const url = await OAuthService.iniciarFlujo('google', req.query);
       res.redirect(302, url);
     } catch (err) {
       next(err);
@@ -77,7 +77,7 @@ class AuthController {
 
   async iniciarFacebook(req, res, next) {
     try {
-      const url = await OAuthService.iniciarFlujo('facebook');
+      const url = await OAuthService.iniciarFlujo('facebook', req.query);
       res.redirect(302, url);
     } catch (err) {
       next(err);
