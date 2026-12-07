@@ -38,22 +38,27 @@ CREATE TABLE IF NOT EXISTS authentication.verificacion_correo (
   creada_en   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 4. Estados CSRF (state) del flujo Authorization Code de OAuth 2.0
+-- 4. Estados CSRF (state) y parametros PKCE del flujo Authorization Code de OAuth 2.0
 CREATE TABLE IF NOT EXISTS authentication.oauth_state (
-  state      VARCHAR(100) PRIMARY KEY,
-  proveedor  VARCHAR(20) NOT NULL CHECK (proveedor IN ('google', 'facebook')),
-  expira_en  TIMESTAMPTZ NOT NULL,
-  usado      BOOLEAN NOT NULL DEFAULT FALSE,
-  creado_en  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  state                 VARCHAR(100) PRIMARY KEY,
+  proveedor             VARCHAR(20) NOT NULL CHECK (proveedor IN ('google', 'facebook')),
+  code_challenge        VARCHAR(200),
+  code_challenge_method VARCHAR(10),
+  redirect_uri          VARCHAR(500),
+  expira_en             TIMESTAMPTZ NOT NULL,
+  usado                 BOOLEAN NOT NULL DEFAULT FALSE,
+  creado_en             TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 5. Códigos temporales de un solo uso para canjear por JWT tras OAuth 2.0
+-- 5. Códigos temporales de un solo uso para canjear por JWT tras OAuth 2.0 (con soporte PKCE S256)
 CREATE TABLE IF NOT EXISTS authentication.oauth_codigo (
-  codigo_hash VARCHAR(128) PRIMARY KEY,
-  cuenta_id   INT NOT NULL REFERENCES authentication.cuenta(id) ON DELETE CASCADE,
-  expira_en   TIMESTAMPTZ NOT NULL,
-  usado       BOOLEAN NOT NULL DEFAULT FALSE,
-  creado_en   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  codigo_hash           VARCHAR(128) PRIMARY KEY,
+  cuenta_id             INT NOT NULL REFERENCES authentication.cuenta(id) ON DELETE CASCADE,
+  code_challenge        VARCHAR(200),
+  code_challenge_method VARCHAR(10),
+  expira_en             TIMESTAMPTZ NOT NULL,
+  usado                 BOOLEAN NOT NULL DEFAULT FALSE,
+  creado_en             TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE INDEX IF NOT EXISTS idx_verificacion_cuenta
